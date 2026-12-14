@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizMaster - Interactive Quiz App</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: #333;
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    background: white;
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+}
+
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    color: #4938d4;
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #777;
+}
+
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+}
+
+h2 {
+    color: #4938d4;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.form-group {
+    margin: 20px 0;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 15px;
+    background: white;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+}
+
+.primary-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #4938d4, #7654e8);
+    color: white;
+    margin-top: 15px;
+}
+
+.best-score {
+    text-align: center;
+    background: #f3f1ff;
+    color: #4938d4;
+    padding: 12px;
+    border-radius: 10px;
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+.quiz-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+
+.question-count {
+    color: #666;
+    font-weight: bold;
+}
+
+.timer {
+    background: #fff0f0;
+    color: #e04444;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.progress-track {
+    height: 9px;
+    background: #eee;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #4938d4;
+    transition: width 0.3s;
+}
+
+.question {
+    font-size: 21px;
+    font-weight: bold;
+    margin-bottom: 22px;
+    line-height: 1.4;
+}
+
+.options {
+    display: grid;
+    gap: 12px;
+}
+
+.option {
+    background: #f7f7fb;
+    border: 2px solid #e7e7ee;
+    color: #333;
+    text-align: left;
+    width: 100%;
+}
+
+.option:hover:not(:disabled) {
+    border-color: #4938d4;
+    background: #f0edff;
+}
+
+.option.correct {
+    background: #e4f8eb;
+    border-color: #28a745;
+    color: #167c34;
+}
+
+.option.wrong {
+    background: #ffe8e8;
+    border-color: #dc3545;
+    color: #bd2635;
+}
+
+.option:disabled {
+    cursor: not-allowed;
+}
+
+.feedback {
+    text-align: center;
+    font-weight: bold;
+    margin-top: 18px;
+    min-height: 22px;
+}
+
+.next-btn {
+    width: 100%;
+    background: #4938d4;
+    color: white;
+    margin-top: 20px;
+    display: none;
+}
+
+/* RESULT SCREEN */
+
+.result-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.trophy {
+    font-size: 65px;
+    margin-bottom: 15px;
+}
+
+.result-header h2 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.result-header p {
+    color: #777;
+    font-size: 17px;
+}
+
+/* CORRECTED CIRCULAR PROGRESS INDICATOR */
+
+.score-circle {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: conic-gradient(
+        #4938d4 0deg,
+        #4938d4 var(--progress, 0deg),
+        #e5e7eb var(--progress, 0deg),
+        #e5e7eb 360deg
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 25px auto;
+}
+
+.score-inner {
+    width: 155px;
+    height: 155px;
+    border-radius: 50%;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.score-inner h2 {
+    color: #4938d4;
+    font-size: 38px;
+    margin: 0;
+}
+
+.score-inner p {
+    color: #666;
+    margin-top: 5px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 25px 0;
+    text-align: center;
+}
+
+.stat {
+    background: #f7f7fb;
+    padding: 18px 8px;
+    border-radius: 12px;
+}
+
+.stat h3 {
+    color: #4938d4;
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.stat p {
+    color: #777;
+    font-size: 14px;
+}
+
+.result-message {
+    text-align: center;
+    font-size: 18px;
+    color: #555;
+    margin: 25px 0;
+}
+
+@media (max-width: 500px) {
+    .container {
+        padding: 22px;
+    }
+
+    header h1 {
+        font-size: 27px;
+    }
+
+    .question {
+        font-size: 18px;
+    }
+
+    .stats {
+        gap: 7px;
+    }
+
+    .stat {
+        padding: 14px 5px;
+    }
+
+    .stat h3 {
+        font-size: 23px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>QuizMaster</h1>
+        <p>Challenge yourself. Learn something new.</p>
+    </header>
+
+    <!-- START SCREEN -->
+
+    <section id="startScreen" class="screen active">
+
+        <h2>Welcome to QuizMaster!</h2>
+        <p style="text-align:center;color:#777;">
+            Test your knowledge with interactive quizzes.
+        </p>
+
+        <div class="form-group">
+            <label for="category">Choose Category</label>
+            <select id="category">
+                <option value="general">General Knowledge</option>
+                <option value="technology">Technology</option>
+                <option value="science">Science</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="difficulty">Choose Difficulty</label>
+            <select id="difficulty">
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+            </select>
+        </div>
+
+        <button class="primary-btn" onclick="startQuiz()">
+            Start Quiz
+        </button>
+
+        <div class="best-score">
+            Best Score: <span id="bestScore">0</span>/5
+        </div>
+
+    </section>
+
+    <!-- QUIZ SCREEN -->
+
+    <section id="quizScreen" class="screen">
+
+        <div class="quiz-top">
+            <span class="question-count" id="questionCount">
+                Question 1 of 5
+            </span>
+
+            <span class="timer">
+                Time: <span id="timer">30</span>s
+            </span>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="question" id="question">
+            Question appears here
+        </div>
+
+        <div class="options" id="options"></div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <button class="next-btn" id="nextBtn" onclick="nextQuestion()">
+            Next Question
+        </button>
+
+    </section>
+
+    <!-- RESULT SCREEN -->
+
+    <section id="resultScreen" class="screen">
+
+        <div class="result-header">
+            <div class="trophy">🏆</div>
+            <h2>Quiz Completed!</h2>
+            <p>Here is your performance summary</p>
+        </div>
+
+        <div class="score-circle" id="scoreCircle">
+            <div class="score-inner">
+                <h2 id="finalScore">0/5</h2>
+                <p>Final Score</p>
+            </div>
+        </div>
+
+        <div class="stats">
+
+            <div class="stat">
+                <h3 id="accuracy">0%</h3>
+                <p>Accuracy</p>
+            </div>
+
+            <div class="stat">
+                <h3 id="correctCount">0</h3>
+                <p>Correct</p>
+            </div>
+
+            <div class="stat">
+                <h3 id="incorrectCount">0</h3>
+                <p>Incorrect</p>
+            </div>
+
+        </div>
+
+        <div class="result-message" id="resultMessage">
+            Great effort!
+        </div>
+
+        <button class="primary-btn" onclick="startQuiz()">
+            Play Again ↻
+        </button>
+
+        <button class="primary-btn" onclick="goHome()"
+            style="background:#eee;color:#4938d4;">
+            Back to Home
+        </button>
+
+    </section>
+
+</div>
+
+<script>
+
+// QUESTION BANK
+
+const questionBank = {
+
+    general: {
+
+        easy: [
+            { question: "What is the capital of India?", options: ["Mumbai", "New Delhi", "Kolkata", "Chennai"], answer: "New Delhi" },
+            { question: "How many days are there in a week?", options: ["5", "6", "7", "8"], answer: "7" },
+            { question: "Which animal is known as the King of the Jungle?", options: ["Tiger", "Lion", "Elephant", "Leopard"], answer: "Lion" },
+            { question: "Which planet do we live on?", options: ["Mars", "Venus", "Earth", "Jupiter"], answer: "Earth" },
+            { question: "How many colours are there in a rainbow?", options: ["5", "6", "7", "8"], answer: "7" }
+        ],
+
+        medium: [
+            { question: "Who wrote the national anthem of India?", options: ["Mahatma Gandhi", "Rabindranath Tagore", "Sarojini Naidu", "Bankim Chandra"], answer: "Rabindranath Tagore" },
+            { question: "Which is the largest ocean?", options: ["Atlantic", "Indian", "Arctic", "Pacific"], answer: "Pacific" },
+            { question: "What is the currency of Japan?", options: ["Won", "Yen", "Dollar", "Peso"], answer: "Yen" },
+            { question: "Which country is famous for the Eiffel Tower?", options: ["Italy", "France", "Germany", "Spain"], answer: "France" },
+            { question: "How many players are there in a cricket team?", options: ["9", "10", "11", "12"], answer: "11" }
+        ],
+
+        hard: [
+            { question: "Which is the smallest continent by land area?", options: ["Europe", "Australia", "Antarctica", "South America"], answer: "Australia" },
+            { question: "Who was the first person to reach the South Pole?", options: ["Robert Scott", "Roald Amundsen", "Edmund Hillary", "James Cook"], answer: "Roald Amundsen" },
+            { question: "Which element has the chemical symbol Au?", options: ["Silver", "Gold", "Aluminium", "Argon"], answer: "Gold" },
+            { question: "Which is the longest river in Europe?", options: ["Danube", "Rhine", "Volga", "Seine"], answer: "Volga" },
+            { question: "In which year did the first modern Olympic Games take place?", options: ["1888", "1892", "1896", "1900"], answer: "1896" }
+        ]
+    },
+
+    technology: {
+
+        easy: [
+            { question: "What does CPU stand for?", options: ["Central Processing Unit", "Computer Personal Unit", "Central Program Utility", "Control Processing User"], answer: "Central Processing Unit" },
+            { question: "Which device is used to type on a computer?", options: ["Monitor", "Keyboard", "Speaker", "Printer"], answer: "Keyboard" },
+            { question: "Which of these is a web browser?", options: ["Google Chrome", "MS Word", "Paint", "Excel"], answer: "Google Chrome" },
+            { question: "What does HTML stand for?", options: ["Hyper Text Markup Language", "High Text Machine Language", "Hyper Transfer Markup Link", "Home Tool Markup Language"], answer: "Hyper Text Markup Language" },
+            { question: "Which device displays computer output?", options: ["Mouse", "Keyboard", "Monitor", "Scanner"], answer: "Monitor" }
+        ],
+
+        medium: [
+            { question: "Which language is mainly used to style web pages?", options: ["HTML", "CSS", "Python", "SQL"], answer: "CSS" },
+            { question: "What does RAM stand for?", options: ["Read Access Memory", "Random Access Memory", "Run Active Memory", "Remote Access Machine"], answer: "Random Access Memory" },
+            { question: "Which data structure follows FIFO?", options: ["Stack", "Queue", "Tree", "Graph"], answer: "Queue" },
+            { question: "Which symbol is used for comments in JavaScript single-line code?", options: ["<!-- -->", "//", "**", "##"], answer: "//" },
+            { question: "Which company developed Java?", options: ["Microsoft", "Apple", "Sun Microsystems", "IBM"], answer: "Sun Microsystems" }
+        ],
+
+        hard: [
+            { question: "What is the time complexity of binary search in a sorted array?", options: ["O(n)", "O(log n)", "O(n²)", "O(1)"], answer: "O(log n)" },
+            { question: "Which protocol is used for secure web communication?", options: ["HTTP", "FTP", "HTTPS", "SMTP"], answer: "HTTPS" },
+            { question: "Which data structure is used in recursion?", options: ["Queue", "Stack", "Array", "Graph"], answer: "Stack" },
+            { question: "What does SQL stand for?", options: ["Structured Query Language", "Simple Question Language", "System Query Logic", "Sequential Query Link"], answer: "Structured Query Language" },
+            { question: "Which memory is non-volatile?", options: ["RAM", "Cache", "ROM", "Registers"], answer: "ROM" }
+        ]
+    },
+
+    science: {
+
+        easy: [
+            { question: "What is the chemical formula of water?", options: ["CO2", "H2O", "O2", "NaCl"], answer: "H2O" },
+            { question: "Which planet is known as the Red Planet?", options: ["Venus", "Mars", "Saturn", "Mercury"], answer: "Mars" },
+            { question: "What gas do plants absorb?", options: ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"], answer: "Carbon dioxide" },
+            { question: "How many bones are there in an adult human body?", options: ["206", "201", "210", "196"], answer: "206" },
+            { question: "What is the centre of an atom called?", options: ["Electron", "Proton", "Nucleus", "Neutron"], answer: "Nucleus" }
+        ],
+
+        medium: [
+            { question: "What is the SI unit of force?", options: ["Joule", "Newton", "Watt", "Pascal"], answer: "Newton" },
+            { question: "Which vitamin is produced when skin is exposed to sunlight?", options: ["Vitamin A", "Vitamin B", "Vitamin C", "Vitamin D"], answer: "Vitamin D" },
+            { question: "What is the approximate speed of light in vacuum?", options: ["3 × 10⁶ m/s", "3 × 10⁸ m/s", "3 × 10¹⁰ m/s", "3 × 10⁴ m/s"], answer: "3 × 10⁸ m/s" },
+            { question: "Which part of the cell contains genetic material?", options: ["Cytoplasm", "Nucleus", "Cell membrane", "Ribosome"], answer: "Nucleus" },
+            { question: "What is the pH of pure water at room temperature?", options: ["5", "6", "7", "8"], answer: "7" }
+        ],
+
+        hard: [
+            { question: "What is the atomic number of carbon?", options: ["4", "6", "8", "12"], answer: "6" },
+            { question: "Which law states that energy cannot be created or destroyed?", options: ["Newton's first law", "Law of conservation of energy", "Ohm's law", "Boyle's law"], answer: "Law of conservation of energy" },
+            { question: "What is the powerhouse of the cell?", options: ["Nucleus", "Ribosome", "Mitochondria", "Golgi body"], answer: "Mitochondria" },
+            { question: "Which scientist proposed the theory of general relativity?", options: ["Isaac Newton", "Albert Einstein", "Galileo Galilei", "Niels Bohr"], answer: "Albert Einstein" },
+            { question: "What is the SI unit of electrical resistance?", options: ["Volt", "Ampere", "Ohm", "Watt"], answer: "Ohm" }
+        ]
+    }
+};
+
+
+// QUIZ VARIABLES
+
+let questions = [];
+let currentQuestion = 0;
+let score = 0;
+let timer;
+let timeLeft = 30;
+let answered = false;
+
+
+// DOM ELEMENTS
+
+const startScreen = document.getElementById("startScreen");
+const quizScreen = document.getElementById("quizScreen");
+const resultScreen = document.getElementById("resultScreen");
+
+
+// SHUFFLE QUESTIONS
+
+function shuffleQuestions(array) {
+
+    let shuffled = [...array];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+
+        let j = Math.floor(Math.random() * (i + 1));
+
+        [shuffled[i], shuffled[j]] =
+        [shuffled[j], shuffled[i]];
+    }
+
+    return shuffled;
+}
+
+
+// START QUIZ
+
+function startQuiz() {
+
+    clearInterval(timer);
+
+    const category = document.getElementById("category").value;
+    const difficulty = document.getElementById("difficulty").value;
+
+    questions = shuffleQuestions(
+        questionBank[category][difficulty]
+    ).slice(0, 5);
+
+    currentQuestion = 0;
+    score = 0;
+
+    startScreen.classList.remove("active");
+    resultScreen.classList.remove("active");
+    quizScreen.classList.add("active");
+
+    loadQuestion();
+}
+
+
+// LOAD QUESTION
+
+function loadQuestion() {
+
+    clearInterval(timer);
+
+    answered = false;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("questionCount").textContent =
+        `Question ${currentQuestion + 1} of ${questions.length}`;
+
+    document.getElementById("question").textContent = q.question;
+
+    document.getElementById("progressBar").style.width =
+        ((currentQuestion / questions.length) * 100) + "%";
+
+    const optionsContainer = document.getElementById("options");
+
+    optionsContainer.innerHTML = "";
+
+    document.getElementById("feedback").textContent = "";
+
+    document.getElementById("nextBtn").style.display = "none";
+
+    const shuffledOptions = shuffleQuestions(q.options);
+
+    shuffledOptions.forEach(option => {
+
+        const button = document.createElement("button");
+
+        button.textContent = option;
+        button.className = "option";
+
+        button.onclick = () => checkAnswer(button, option);
+
+        optionsContainer.appendChild(button);
+    });
+
+    startTimer();
+}
+
+
+// TIMER
+
+function startTimer() {
+
+    const difficulty = document.getElementById("difficulty").value;
+
+    const timerValues = {
+        easy: 30,
+        medium: 20,
+        hard: 15
+    };
+
+    timeLeft = timerValues[difficulty];
+
+    document.getElementById("timer").textContent = timeLeft;
+
+    timer = setInterval(() => {
+
+        timeLeft--;
+
+        document.getElementById("timer").textContent = timeLeft;
+
+        if (timeLeft <= 0) {
+
+            clearInterval(timer);
+
+            if (!answered) {
+                timeUp();
+            }
+        }
+
+    }, 1000);
+}
+
+
+// CHECK ANSWER
+
+function checkAnswer(selectedButton, selectedAnswer) {
+
+    if (answered) return;
+
+    answered = true;
+
+    clearInterval(timer);
+
+    const correctAnswer = questions[currentQuestion].answer;
+
+    const allOptions = document.querySelectorAll(".option");
+
+    allOptions.forEach(button => {
+
+        button.disabled = true;
+
+        if (button.textContent === correctAnswer) {
+            button.classList.add("correct");
+        }
+
+    });
+
+    if (selectedAnswer === correctAnswer) {
+
+        score++;
+
+        selectedButton.classList.add("correct");
+
+        document.getElementById("feedback").textContent =
+            "Correct Answer! Well done.";
+
+        document.getElementById("feedback").style.color = "#28a745";
+
+    } else {
+
+        selectedButton.classList.add("wrong");
+
+        document.getElementById("feedback").textContent =
+            "Incorrect! The correct answer is " + correctAnswer;
+
+        document.getElementById("feedback").style.color = "#dc3545";
+    }
+
+    document.getElementById("nextBtn").style.display = "block";
+}
+
+
+// TIME UP
+
+function timeUp() {
+
+    answered = true;
+
+    const correctAnswer = questions[currentQuestion].answer;
+
+    const allOptions = document.querySelectorAll(".option");
+
+    allOptions.forEach(button => {
+
+        button.disabled = true;
+
+        if (button.textContent === correctAnswer) {
+            button.classList.add("correct");
+        }
+
+    });
+
+    document.getElementById("feedback").textContent =
+        "Time's up! The correct answer is " + correctAnswer;
+
+    document.getElementById("feedback").style.color = "#dc3545";
+
+    document.getElementById("nextBtn").style.display = "block";
+}
+
+
+// NEXT QUESTION
+
+function nextQuestion() {
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+
+        loadQuestion();
+
+    } else {
+
+        showResults();
+    }
+}
+
+
+// SHOW RESULTS
+
+function showResults() {
+
+    clearInterval(timer);
+
+    quizScreen.classList.remove("active");
+    resultScreen.classList.add("active");
+
+    const totalQuestions = questions.length;
+
+    const percentage = Math.round(
+        (score / totalQuestions) * 100
+    );
+
+    const incorrect = totalQuestions - score;
+
+    document.getElementById("finalScore").textContent =
+        `${score}/${totalQuestions}`;
+
+    document.getElementById("accuracy").textContent =
+        percentage + "%";
+
+    document.getElementById("correctCount").textContent =
+        score;
+
+    document.getElementById("incorrectCount").textContent =
+        incorrect;
+
+    // UPDATED CIRCULAR PROGRESS INDICATOR
+
+    const scoreCircle = document.getElementById("scoreCircle");
+
+    const progressDegrees = percentage * 3.6;
+
+    scoreCircle.style.setProperty(
+        "--progress",
+        progressDegrees + "deg"
+    );
+
+    // SAVE BEST SCORE
+
+    let bestScore = Number(
+        localStorage.getItem("quizMasterBestScore")
+    ) || 0;
+
+    if (score > bestScore) {
+
+        bestScore = score;
+
+        localStorage.setItem(
+            "quizMasterBestScore",
+            bestScore
+        );
+    }
+
+    document.getElementById("bestScore").textContent =
+        bestScore;
+
+    // RESULT MESSAGE
+
+    let message;
+
+    if (percentage === 100) {
+        message = "Perfect score! Outstanding performance!";
+    } else if (percentage >= 80) {
+        message = "Excellent work! You did great!";
+    } else if (percentage >= 60) {
+        message = "Good job! Keep improving!";
+    } else if (percentage >= 40) {
+        message = "Nice try! Practice makes perfect.";
+    } else {
+        message = "Keep learning! You can do better next time.";
+    }
+
+    document.getElementById("resultMessage").textContent =
+        message;
+}
+
+
+// BACK TO HOME
+
+function goHome() {
+
+    clearInterval(timer);
+
+    resultScreen.classList.remove("active");
+    quizScreen.classList.remove("active");
+    startScreen.classList.add("active");
+
+    let bestScore = Number(
+        localStorage.getItem("quizMasterBestScore")
+    ) || 0;
+
+    document.getElementById("bestScore").textContent =
+        bestScore;
+}
+
+
+// DISPLAY SAVED BEST SCORE
+
+document.getElementById("bestScore").textContent =
+    Number(localStorage.getItem("quizMasterBestScore")) || 0;
+
+</script>
+
+</body>
+</html>
